@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finance Super App - Emerald Theme</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Poppins', sans-serif; }
+
+        body {
+            /* Main Background */
+            background-color: #e8f5e9; 
+            display: flex; justify-content: center; align-items: center; height: 100vh;
+        }
+
+        /* --- Launcher Button --- */
+        #launch-btn {
+            /* Primary Green */
+            background-color: #10b981; 
+            color: white; border: none; padding: 15px 30px;
+            font-size: 1.2rem; border-radius: 50px; cursor: pointer;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+            display: flex; align-items: center; gap: 10px; transition: transform 0.2s;
+        }
+        #launch-btn:hover { transform: scale(1.05); }
+
+        /* --- Main App Container --- */
+        #app-wrapper {
+            display: none; position: relative; width: 375px; height: 812px;
+            /* Light Mint Tint Background */
+            background-color: #f1fcf8;
+            border-radius: 40px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1); border: 8px solid #1f2937;
+            overflow: hidden; flex-direction: column;
+        }
+
+        /* --- Scrollable Content --- */
+        .content {
+            flex: 1; padding: 25px; overflow-y: auto; padding-bottom: 100px;
+        }
+
+        /* --- HEADER --- */
+        .home-header {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; margin-top: 20px;
+        }
+        .header-title { font-size: 1.2rem; font-weight: 700; color: #111; }
+        .user-profile { display: flex; align-items: center; gap: 12px; }
+        .avatar {
+            width: 45px; height: 45px; background: #a7f3d0; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center; font-weight: 700; color: #065f46;
+            font-size: 0.8rem; border: 2px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .greeting h2 { font-size: 1.1rem; color: #000; font-weight: 700; }
+        .greeting p { font-size: 0.8rem; color: #6b7280; }
+        .header-icons { display: flex; gap: 15px; color: #374151; font-size: 1.2rem; cursor: pointer; }
+
+        /* --- ACCOUNTS SECTION --- */
+        .toggle-container {
+            background: #e5e7eb; border-radius: 15px; padding: 5px;
+            display: flex; margin-bottom: 20px;
+        }
+        .toggle-btn {
+            flex: 1; text-align: center; padding: 10px; border-radius: 12px;
+            font-size: 0.9rem; font-weight: 600; cursor: pointer; color: #6b7280; transition: 0.3s;
+        }
+        .toggle-btn.active { 
+            /* Primary Green */
+            background-color: #10b981; 
+            color: white; 
+        }
+
+        .investor-card {
+            background: white; border-radius: 20px; padding: 15px;
+            display: flex; align-items: center; margin-bottom: 15px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+        .inv-avatar {
+            width: 50px; height: 50px; border-radius: 50%; object-fit: cover; margin-right: 15px;
+        }
+        .inv-info { flex: 1; }
+        .inv-name { font-weight: 700; font-size: 0.95rem; color: #1f2937; }
+        .inv-details { font-size: 0.75rem; color: #9ca3af; margin-top: 2px; }
+        .inv-right { text-align: right; }
+        .inv-phone { font-size: 0.75rem; color: #6b7280; font-weight: 600; }
+        .inv-more { 
+            color: #10b981; /* Primary Green Text */
+            font-size: 0.8rem; font-weight: 600; cursor: pointer; margin-top: 5px; 
+        }
+
+        /* --- SEARCH BAR --- */
+        .search-bar {
+            background: white; border-radius: 30px; padding: 12px 20px;
+            display: flex; align-items: center; gap: 10px; margin-bottom: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+        }
+        .search-bar input { border: none; outline: none; flex: 1; font-size: 0.9rem; color: #374151; }
+        .search-bar i { color: #9ca3af; }
+
+        /* --- REDEEM CARD --- */
+        .redeem-card {
+            background: white; border-radius: 25px; padding: 20px;
+            margin-bottom: 25px; box-shadow: 0 5px 20px rgba(0,0,0,0.03);
+        }
+        .redeem-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .redeem-amount { font-size: 1.8rem; font-weight: 700; color: #111; }
+        .btn-redeem {
+            background-color: #10b981; color: white; border: none;
+            padding: 10px 20px; border-radius: 20px; font-weight: 600; cursor: pointer;
+        }
+
+        /* --- PAYMENTS DUE --- */
+        .section-title { font-size: 1rem; font-weight: 700; color: #1f2937; margin-bottom: 15px; }
+        .payments-scroll { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 20px; }
+        .payments-scroll::-webkit-scrollbar { display: none; }
+        .payment-user { display: flex; flex-direction: column; align-items: center; min-width: 60px; }
+        .p-avatar {
+            width: 55px; height: 55px; border-radius: 50%; border: 2px solid #e5e7eb;
+            margin-bottom: 8px; background: #fff; display: flex; align-items: center; justify-content: center;
+        }
+        .p-name { font-size: 0.8rem; font-weight: 500; color: #4b5563; }
+        .p-amount { font-size: 0.8rem; font-weight: 700; color: #000; }
+
+        /* --- GENERIC --- */
+        .btn-big-add {
+            width: 100%; 
+            background-color: #10b981; /* Primary Green */
+            color: white;
+            border: none; padding: 18px; border-radius: 25px;
+            font-size: 1rem; font-weight: 600; cursor: pointer;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3); margin-bottom: 30px;
+            display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .recent-sheet {
+            background: white; border-radius: 25px 25px 0 0; padding: 25px;
+            margin: 0 -25px -25px -25px; min-height: 200px;
+        }
+        .transaction-item {
+            display: flex; align-items: center; justify-content: space-between;
+            margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid #f3f4f6;
+        }
+        .t-icon-box {
+            width: 40px; height: 40px; border-radius: 50%;
+            background: #d1fae5; /* Very Light Green */
+            color: #10b981;      /* Primary Green */
+            display: flex; align-items: center; justify-content: center; margin-right: 15px;
+        }
+        .red-text { color: #ef4444; font-weight: 700; }
+        .green-text { color: #10b981; font-weight: 700; }
+        .styled-input {
+            width: 100%; padding: 12px 15px; border-radius: 12px;
+            border: 1px solid #e5e7eb; background-color: #f9fafb;
+            font-size: 0.9rem; margin-bottom: 15px; outline: none;
+        }
+        .card { background-color: white; border-radius: 20px; padding: 20px; margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: #4b5563; margin-bottom: 5px; }
+
+        /* --- BOTTOM NAV --- */
+        .bottom-nav-container {
+            position: absolute; bottom: 0; left: 0; width: 100%;
+            background: transparent; padding: 20px; pointer-events: none; z-index: 100;
+        }
+        .bottom-nav {
+            pointer-events: auto; 
+            background-color: #10b981; /* Primary Green */
+            border-radius: 35px;
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 15px 10px; box-shadow: 0 10px 20px rgba(16, 185, 129, 0.4);
+        }
+        .nav-item {
+            color: #d1fae5; font-size: 1.2rem; cursor: pointer;
+            width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            transition: 0.3s;
+        }
+        .nav-item.active {
+            background-color: rgba(255,255,255,0.2); color: white; border-radius: 15px;
+        }
+
+        /* --- MODAL --- */
+        .modal-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); z-index: 200; display: none; align-items: flex-end;
+        }
+        .modal-content {
+            background: white; width: 100%; border-radius: 25px 25px 0 0;
+            padding: 25px; animation: slideUp 0.3s ease; max-height: 90vh; overflow-y: auto;
+        }
+        @keyframes slideUp { from {transform: translateY(100%);} to {transform: translateY(0);} }
+        .hide { display: none !important; }
+
+        /* --- CHART SPECIFIC --- */
+        .chart-container {
+            position: relative; height: 200px; width: 100%; margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <button id="launch-btn" onclick="openApp()">
+        <i class="fa-solid fa-mobile-screen"></i> Launch App
+    </button>
+
+    <div id="app-wrapper">
+        
+        <div id="view-home" class="content">
+            <div class="home-header">
+                <div class="user-profile">
+                    <div class="avatar">S</div>
+                    <div class="greeting">
+                        <h2>Hello Yashwanth M!</h2>
+                        <p>Welcome Back</p>
+                    </div>
+                </div>
+                <div class="header-icons"><i class="fa-regular fa-bell"></i></div>
+            </div>
+
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" placeholder="Search transactions..." oninput="filterTransactions()">
+                <i class="fa-solid fa-filter"></i>
+            </div>
+
+            <div class="redeem-card">
+                <div style="font-size:0.9rem; color:#888; margin-bottom:5px;">Ready to redeem</div>
+                <div class="redeem-row">
+                    <div class="redeem-amount" id="main-balance">₹ 45,857.10</div>
+                    <button class="btn-redeem" onclick="openRedeemModal()">Redeem Now</button>
+                </div>
+                <div style="font-size:0.8rem; color:#888;"><i class="fa-solid fa-chart-line"></i> Total Interest: ₹ 2,400</div>
+            </div>
+
+            <div class="section-title">Payments Due</div>
+            <div class="payments-scroll">
+                <div class="payment-user"><div class="p-avatar"><span>User</span></div><div class="p-name">Dhanush</div><div class="p-amount">₹ 5,000</div></div>
+                <div class="payment-user"><div class="p-avatar"><span>User</span></div><div class="p-name">Shriyaa</div><div class="p-amount">₹ 2,400</div></div>
+            </div>
+
+            <button class="btn-big-add" onclick="openAddModal()">
+                <i class="fa-solid fa-plus"></i> Add Transaction
+            </button>
+
+            <div class="recent-sheet">
+                <div class="section-title">Recent Transactions</div>
+                <div id="home-trans-list"></div>
+            </div>
+        </div>
+
+        <div id="view-accounts" class="content hide">
+            <div class="home-header">
+                <div class="header-title"><i class="fa-solid fa-arrow-left" onclick="switchTab('home')"></i> &nbsp; Accounts</div>
+                <div class="header-icons"><i class="fa-solid fa-magnifying-glass"></i></div>
+            </div>
+            <div class="toggle-container">
+                <div class="toggle-btn active">Investors</div>
+                <div class="toggle-btn">My Accounts</div>
+            </div>
+            <div id="investor-list"></div>
+        </div>
+
+        <div id="view-wallet" class="content hide">
+            <h2 style="margin:20px 0;">All Transactions</h2>
+            <div class="card" style="background:#10b981; color:white; text-align:center;">
+                <div style="opacity:0.8;">Total Balance</div>
+                <div style="font-size:2rem; font-weight:700;" id="wallet-balance">₹ 0.00</div>
+            </div>
+            <div id="full-trans-list"></div>
+        </div>
+
+        <div id="view-calc" class="content hide">
+            <h2 style="margin:20px 0;">Calculator</h2>
+            <div class="card">
+                <div style="display:flex; justify-content:space-between;"><span>Net Interest</span><span class="green-text" id="disp-interest">₹ 0.00</span></div>
+                <div style="margin-top:10px; border-top:1px solid #eee; padding-top:10px; display:flex; justify-content:space-between;"><span>Total Payable</span><span style="font-weight:700;" id="disp-total">₹ 0.00</span></div>
+            </div>
+            <div class="form-group"><label>Amount</label><input type="number" id="in-principal" class="styled-input" value="10000" oninput="calculateInterest()"></div>
+            <div class="form-group"><label>Rate (%)</label><input type="number" id="in-rate" class="styled-input" value="3" oninput="calculateInterest()"></div>
+            <div class="form-group"><label>Period (Months)</label><input type="number" id="in-period" class="styled-input" value="10" oninput="calculateInterest()"></div>
+        </div>
+
+        <div id="modal-add" class="modal-overlay" onclick="if(event.target === this) closeAddModal()">
+            <div class="modal-content">
+                <h2>Add Transaction</h2>
+                <div style="margin-top:20px;">
+                    <label style="font-size:0.8rem; font-weight:600; color:#555;">Category</label>
+                    <select id="t-category" class="styled-input" onchange="toggleInvestorFields()">
+                        <option value="general">General Payment</option>
+                        <option value="investor">Investor</option>
+                    </select>
+
+                    <label style="font-size:0.8rem; font-weight:600; color:#555;">Type</label>
+                    <select id="t-type" class="styled-input">
+                        <option value="expense">Expense (-)</option>
+                        <option value="income">Income (+)</option>
+                    </select>
+
+                    <div id="investor-fields" class="hide">
+                        <label style="font-size:0.8rem; font-weight:600; color:#10b981;">Investor Name</label>
+                        <input type="text" id="t-inv-name" class="styled-input" placeholder="e.g. Shiva">
+                        <label style="font-size:0.8rem; font-weight:600; color:#10b981;">Phone Number</label>
+                        <input type="number" id="t-inv-phone" class="styled-input" placeholder="e.g. 9876543210">
+                    </div>
+
+                    <label style="font-size:0.8rem; font-weight:600; color:#555;">Description</label>
+                    <input type="text" id="t-desc" class="styled-input" placeholder="e.g. Grocery">
+                    <label style="font-size:0.8rem; font-weight:600; color:#555;">Amount</label>
+                    <input type="number" id="t-amount" class="styled-input" placeholder="0.00">
+                    
+                    <button class="btn-big-add" style="margin-bottom:0;" onclick="addTransaction()">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-redeem" class="modal-overlay" onclick="if(event.target === this) closeRedeemModal()">
+            <div class="modal-content">
+                <h2>Redeem Funds</h2>
+                <input type="text" id="r-upi" class="styled-input" placeholder="UPI ID">
+                <input type="password" id="r-pass" class="styled-input" placeholder="Password">
+                <button class="btn-big-add" style="margin-bottom:0;" onclick="processRedeem()">Confirm</button>
+            </div>
+        </div>
+
+        <div id="modal-inv-detail" class="modal-overlay" onclick="if(event.target === this) closeInvDetailModal()">
+            <div class="modal-content">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h2 id="detail-inv-name">Investor Name</h2>
+                    <button onclick="closeInvDetailModal()" style="border:none; background:none; font-size:1.5rem;">&times;</button>
+                </div>
+                
+                <p style="color:#666; font-size:0.9rem; margin-bottom:20px;" id="detail-inv-phone">+91 1234567890</p>
+
+                <h3 style="font-size:1rem; margin-bottom:10px;">Investment vs Expense</h3>
+                <div class="chart-container">
+                    <canvas id="chart-bar"></canvas>
+                </div>
+
+                <h3 style="font-size:1rem; margin-bottom:10px; margin-top:20px;">Portfolio Efficiency</h3>
+                <div class="chart-container" style="height:250px;">
+                    <canvas id="chart-doughnut"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottom-nav-container">
+            <nav class="bottom-nav">
+                <div class="nav-item active" onclick="switchTab('home', this)"><i class="fa-solid fa-house"></i></div>
+                <div class="nav-item" onclick="switchTab('wallet', this)"><i class="fa-solid fa-sack-dollar"></i></div>
+                <div class="nav-item" onclick="switchTab('calc', this)"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="nav-item" onclick="switchTab('accounts', this)"><i class="fa-solid fa-folder-open"></i></div>
+                <div class="nav-item"><i class="fa-solid fa-user"></i></div>
+            </nav>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA ---
+        let currentBalance = 45857.10;
+        let transactions = [
+            { id: 1, type: 'expense', desc: 'Russell Freeze', amount: 2000, date: 'Today' },
+            { id: 2, type: 'income', desc: 'Salary', amount: 50000, date: 'Yesterday' }
+        ];
+        
+        // Investors now track totalInvested and totalExpense separately for graphs
+        let investors = [
+            { 
+                name: "Shiva", 
+                phone: "911234567890", 
+                amount: 100000, // Net Balance
+                totalInvested: 120000, // Historical Total In
+                totalExpense: 20000,   // Historical Total Out
+                avatar: "https://i.pravatar.cc/100?img=11" 
+            },
+            { 
+                name: "Dhruv", 
+                phone: "919876543210", 
+                amount: 50000, 
+                totalInvested: 50000,
+                totalExpense: 0,
+                avatar: "https://i.pravatar.cc/100?img=13" 
+            }
+        ];
+
+        // Chart instances
+        let barChartInstance = null;
+        let doughnutChartInstance = null;
+
+        // --- NAVIGATION ---
+        function openApp() {
+            document.getElementById('launch-btn').style.display = 'none';
+            document.getElementById('app-wrapper').style.display = 'flex';
+            updateUI();
+            calculateInterest();
+            renderInvestors();
+        }
+
+        function switchTab(tabName, clickedNav) {
+            ['view-home', 'view-wallet', 'view-calc', 'view-accounts'].forEach(id => {
+                document.getElementById(id).classList.add('hide');
+            });
+            document.getElementById('view-' + tabName).classList.remove('hide');
+            const navItems = document.querySelectorAll('.nav-item');
+            navItems.forEach(item => item.classList.remove('active'));
+            if(clickedNav) clickedNav.classList.add('active');
+            if(!clickedNav && tabName === 'home') navItems[0].classList.add('active');
+        }
+
+        // --- ACCOUNTS LOGIC ---
+        function renderInvestors() {
+            const listContainer = document.getElementById('investor-list');
+            listContainer.innerHTML = "";
+            investors.forEach((inv, index) => {
+                const html = `
+                    <div class="investor-card">
+                        <img src="${inv.avatar}" class="inv-avatar" alt="User">
+                        <div class="inv-info">
+                            <div class="inv-name">${inv.name}</div>
+                            <div class="inv-details">Inv: ${formatMoney(inv.amount)}</div>
+                        </div>
+                        <div class="inv-right">
+                            <div class="inv-phone">+${inv.phone}</div>
+                            <div class="inv-more" onclick="showInvestorDetail(${index})">More</div>
+                        </div>
+                    </div>`;
+                listContainer.innerHTML += html;
+            });
+        }
+
+        // --- GRAPH LOGIC (NEW) ---
+        function showInvestorDetail(index) {
+            const inv = investors[index];
+            document.getElementById('detail-inv-name').innerText = inv.name;
+            document.getElementById('detail-inv-phone').innerText = "+" + inv.phone;
+            document.getElementById('modal-inv-detail').style.display = 'flex';
+
+            // Destroy old charts if they exist
+            if(barChartInstance) barChartInstance.destroy();
+            if(doughnutChartInstance) doughnutChartInstance.destroy();
+
+            // 1. Bar Chart: Invested vs Expense
+            const ctxBar = document.getElementById('chart-bar').getContext('2d');
+            barChartInstance = new Chart(ctxBar, {
+                type: 'bar',
+                data: {
+                    labels: ['Invested', 'Withdrawn'],
+                    datasets: [{
+                        label: 'Amount (₹)',
+                        data: [inv.totalInvested, inv.totalExpense],
+                        backgroundColor: ['#10b981', '#ef4444'], // Green & Red
+                        borderRadius: 10
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            // 2. Doughnut Chart: Ratio
+            const ctxDough = document.getElementById('chart-doughnut').getContext('2d');
+            doughnutChartInstance = new Chart(ctxDough, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Active Balance', 'Withdrawn'],
+                    datasets: [{
+                        data: [inv.amount, inv.totalExpense],
+                        backgroundColor: ['#10b981', '#d1fae5'], // Green & Light Green
+                        borderWidth: 0
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+        }
+
+        function closeInvDetailModal() {
+            document.getElementById('modal-inv-detail').style.display = 'none';
+        }
+
+
+        // --- TRANSACTION LOGIC WITH SMART DEDUPLICATION ---
+        function openAddModal() { 
+            document.getElementById('modal-add').style.display = 'flex';
+            document.getElementById('t-category').value = 'general';
+            toggleInvestorFields();
+        }
+        function closeAddModal() { document.getElementById('modal-add').style.display = 'none'; }
+
+        function toggleInvestorFields() {
+            const category = document.getElementById('t-category').value;
+            const fields = document.getElementById('investor-fields');
+            const desc = document.getElementById('t-desc');
+            if (category === 'investor') {
+                fields.classList.remove('hide');
+                desc.placeholder = "e.g. Seed Funding";
+            } else {
+                fields.classList.add('hide');
+                desc.placeholder = "e.g. Grocery";
+            }
+        }
+
+        function addTransaction() {
+            const category = document.getElementById('t-category').value;
+            const type = document.getElementById('t-type').value;
+            let desc = document.getElementById('t-desc').value;
+            const amount = parseFloat(document.getElementById('t-amount').value);
+            
+            // Raw Inputs
+            const rawName = document.getElementById('t-inv-name').value.trim();
+            const rawPhone = document.getElementById('t-inv-phone').value.trim();
+
+            if(!amount) { alert("Please enter an amount"); return; }
+
+            if(category === 'investor') {
+                if(!rawName) { alert("Please provide Investor Name"); return; }
+                
+                // === SMART CHECK LOGIC ===
+                // Clean input phone (remove spaces/dashes)
+                const cleanInputPhone = rawPhone.replace(/[\s-]/g, ''); 
+
+                // Check by PHONE first (Stronger ID), then by NAME (Weaker ID)
+                const existingIndex = investors.findIndex(inv => {
+                    const cleanStoredPhone = inv.phone.replace(/[\s-]/g, '');
+                    const nameMatch = inv.name.toLowerCase() === rawName.toLowerCase();
+                    const phoneMatch = (cleanInputPhone !== "" && cleanStoredPhone === cleanInputPhone);
+                    return phoneMatch || nameMatch;
+                });
+
+                if(existingIndex > -1) {
+                    // --- UPDATE EXISTING INVESTOR ---
+                    const inv = investors[existingIndex];
+                    
+                    if(type === 'income') {
+                        inv.amount += amount;          // Net Balance Up
+                        inv.totalInvested += amount;   // History Up
+                    } else {
+                        inv.amount -= amount;          // Net Balance Down
+                        inv.totalExpense += amount;    // History Up
+                    }
+                    if(!desc) desc = `Inv: ${inv.name}`;
+                    
+                } else {
+                    // --- CREATE NEW INVESTOR ---
+                    if(!cleanInputPhone) { alert("Please provide Phone for new investor"); return; }
+                    
+                    const startInvested = (type === 'income') ? amount : 0;
+                    const startExpense = (type === 'expense') ? amount : 0;
+                    const netStart = (type === 'income') ? amount : -amount;
+
+                    investors.unshift({
+                        name: rawName, // Keep original case for display
+                        phone: cleanInputPhone,
+                        amount: netStart,
+                        totalInvested: startInvested,
+                        totalExpense: startExpense,
+                        avatar: "https://i.pravatar.cc/100?img=" + Math.floor(Math.random() * 50)
+                    });
+                    if(!desc) desc = `New Inv: ${rawName}`;
+                }
+                renderInvestors();
+            } else {
+                if(!desc) { alert("Please enter description"); return; }
+            }
+
+            // Wallet Logic
+            transactions.unshift({ id: Date.now(), type, desc, amount, date: 'Just now' });
+            if(type === 'income') currentBalance += amount; else currentBalance -= amount;
+            
+            updateUI();
+            closeAddModal();
+            document.getElementById('t-desc').value=''; document.getElementById('t-amount').value='';
+            document.getElementById('t-inv-name').value=''; document.getElementById('t-inv-phone').value='';
+        }
+
+        // --- UTILS ---
+        function openRedeemModal() { document.getElementById('modal-redeem').style.display = 'flex'; }
+        function closeRedeemModal() { document.getElementById('modal-redeem').style.display = 'none'; }
+        function processRedeem() { if(document.getElementById('r-upi').value) { alert("Redeem Request Sent!"); closeRedeemModal(); } }
+        
+        function filterTransactions() {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const filtered = transactions.filter(t => t.desc.toLowerCase().includes(query));
+            renderList(filtered);
+        }
+
+        function calculateInterest() {
+            const P = parseFloat(document.getElementById('in-principal').value)||0;
+            const R = parseFloat(document.getElementById('in-rate').value)||0;
+            const M = parseFloat(document.getElementById('in-period').value)||0;
+            const interest = (P*R*M)/100;
+            document.getElementById('disp-interest').innerText = formatMoney(interest);
+            document.getElementById('disp-total').innerText = formatMoney(P+interest);
+        }
+
+        function updateUI() {
+            document.getElementById('main-balance').innerText = formatMoney(currentBalance);
+            document.getElementById('wallet-balance').innerText = formatMoney(currentBalance);
+            renderList(transactions);
+        }
+
+        function renderList(list) {
+            const html = list.map(t => {
+                const isInc = t.type==='income';
+                return `<div class="transaction-item">
+                    <div style="display:flex; align-items:center;">
+                        <div class="t-icon-box" style="background:${isInc?'#d1fae5':'#fee2e2'}; color:${isInc?'#10b981':'#ef4444'};">
+                            <i class="fa-solid ${isInc?'fa-arrow-up':'fa-arrow-down'}"></i>
+                        </div>
+                        <div><div style="font-weight:600; font-size:0.95rem;">${t.desc}</div><div style="font-size:0.75rem; color:#888;">${t.date}</div></div>
+                    </div>
+                    <div class="${isInc?'green-text':'red-text'}">${isInc?'+':'-'} ${formatMoney(t.amount)}</div>
+                </div>`;
+            }).join('');
+            document.getElementById('home-trans-list').innerHTML = html;
+            document.getElementById('full-trans-list').innerHTML = html;
+        }
+
+        function formatMoney(n) {
+            return "₹ " + n.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        }
+    </script>
+</body>
+</html>
